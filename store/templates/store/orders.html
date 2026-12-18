@@ -1,0 +1,18 @@
+{% extends "store/base.html" %}
+{% block title %}My orders | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><span class="eyebrow">Your village deliveries</span><h1>My orders</h1><p class="telugu">మీ ఆర్డర్లు</p></div></section>
+<section class="container section orders-list">
+  {% for order in orders %}
+  <article class="order-card">
+    <div class="order-card-head"><div><small>ORDER PLACED</small><strong>{{ order.created_at|date:"j M Y" }}</strong></div><div><small>ORDER ID</small><strong>{{ order.reference|truncatechars:13 }}</strong></div><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span><span class="status-pill payment-status-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span><strong>₹{{ order.total|floatformat:2 }}</strong></div>
+    {% include "store/includes/order_progress.html" with order=order order_status_steps=order_status_steps %}
+    <div class="order-card-items">{% for item in order.items.all %}<span>{{ item.product.name }} · {{ item.variant_name }} × {{ item.quantity }}</span>{% endfor %}</div>
+    <div class="order-delivery">Delivering to {{ order.village }}, {{ order.district }} · {{ order.phone }}</div>
+    {% if order.payment_method == "upi" and order.payment_status != "demo_paid" %}<a class="continue-link" href="{% url 'store:payment_demo' order.reference %}">Continue demo payment</a>{% endif %}
+  </article>
+  {% empty %}
+  <div class="empty-state"><span>📦</span><h2>No orders just yet</h2><p>Your next village favourite is only a click away.</p><a class="button button-primary" href="{% url 'store:shop' %}">Start shopping</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

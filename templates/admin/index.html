@@ -1,0 +1,101 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_dashboard %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+  {% store_dashboard_data as dashboard %}
+  <div id="content-main" class="store-dashboard">
+    <section class="store-dashboard-hero">
+      <div>
+        <span class="store-dashboard-eyebrow">{% trans "Village store overview" %}</span>
+        <h2>{% blocktrans with name=request.user.get_short_name|default:request.user.username %}Welcome, {{ name }}{% endblocktrans %}</h2>
+        <p>{% trans "Manage your products, village inventory, customer orders, and demo payments from one place." %}</p>
+      </div>
+      <a class="store-dashboard-store-link" href="{% url 'store:home' %}" target="_blank" rel="noopener">{% trans "View storefront" %} ↗</a>
+    </section>
+
+    <div class="store-dashboard-stats">
+      {% if dashboard.can_view_products %}
+        <a class="store-dashboard-stat" href="{% url 'admin:store_product_changelist' %}">
+          <span>{% trans "Active products" %}</span>
+          <strong>{{ dashboard.active_product_count }}</strong>
+          <small>{% blocktrans with total=dashboard.product_count %}{{ total }} products in catalog{% endblocktrans %}</small>
+        </a>
+        <a class="store-dashboard-stat store-dashboard-stat-warn" href="{% url 'admin:store_product_changelist' %}?availability=low_stock">
+          <span>{% trans "Low stock" %}</span>
+          <strong>{{ dashboard.low_stock_count }}</strong>
+          <small>{% blocktrans with count=dashboard.out_of_stock_count %}{{ count }} out of stock{% endblocktrans %}</small>
+        </a>
+      {% endif %}
+      {% if dashboard.can_view_orders %}
+        <a class="store-dashboard-stat" href="{% url 'admin:store_order_changelist' %}?status=pending">
+          <span>{% trans "Pending orders" %}</span>
+          <strong>{{ dashboard.pending_order_count }}</strong>
+          <small>{% trans "Ready for packing and dispatch" %}</small>
+        </a>
+        <a class="store-dashboard-stat store-dashboard-stat-warn" href="{% url 'admin:store_order_changelist' %}?payment_status=pending">
+          <span>{% trans "Demo payments pending" %}</span>
+          <strong>{{ dashboard.pending_payment_count }}</strong>
+          <small>{% blocktrans with count=dashboard.failed_payment_count %}{{ count }} demo failures{% endblocktrans %}</small>
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="store-dashboard-columns">
+      {% if dashboard.can_view_orders %}
+        <section class="store-dashboard-panel">
+          <div class="store-dashboard-panel-heading">
+            <div><span class="store-dashboard-eyebrow">{% trans "Latest activity" %}</span><h3>{% trans "Recent orders" %}</h3></div>
+            <a href="{% url 'admin:store_order_changelist' %}">{% trans "All orders" %} →</a>
+          </div>
+          {% if dashboard.recent_orders %}
+            <div class="store-dashboard-table-wrap">
+              <table class="store-dashboard-table">
+                <thead><tr><th>{% trans "Customer" %}</th><th>{% trans "Village" %}</th><th>{% trans "Total" %}</th><th>{% trans "Status" %}</th></tr></thead>
+                <tbody>
+                  {% for order in dashboard.recent_orders %}
+                    <tr>
+                      <td><a href="{% url 'admin:store_order_change' order.pk %}">{{ order.full_name }}</a><small>{{ order.created_at|date:"j M, H:i" }}</small></td>
+                      <td>{{ order.village }}</td>
+                      <td>₹{{ order.total|floatformat:2 }}</td>
+                      <td><span class="store-dashboard-status store-dashboard-status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="store-dashboard-empty">{% trans "No orders yet. New customer orders will appear here." %}</p>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <section class="store-dashboard-panel">
+        <div class="store-dashboard-panel-heading">
+          <div><span class="store-dashboard-eyebrow">{% trans "Store tools" %}</span><h3>{% trans "Manage your store" %}</h3></div>
+        </div>
+        {% if app_list %}
+          <div class="store-dashboard-apps">
+            {% for app in app_list %}
+              <section class="store-dashboard-app">
+                <h4>{{ app.name }}</h4>
+                {% for model in app.models %}
+                  <div class="store-dashboard-app-row">
+                    {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}<span>{{ model.name }}</span>{% endif %}
+                    {% if model.add_url %}<a class="store-dashboard-add" href="{{ model.add_url }}">{% trans "Add" %} +</a>{% endif %}
+                  </div>
+                {% endfor %}
+              </section>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="store-dashboard-empty">{% trans "You do not have permission to manage store records." %}</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% endblock %}

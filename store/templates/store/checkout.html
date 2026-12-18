@@ -1,0 +1,27 @@
+{% extends "store/base.html" %}
+{% block title %}Checkout | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><span class="eyebrow">One last step</span><h1>Delivery details</h1><p class="telugu">మీ ఇంటి చిరునామా</p></div></section>
+<section class="container section checkout-layout">
+  <form method="post" class="checkout-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <h2>Where should we deliver?</h2>
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="form-field{% if field.name == 'address' %} form-span-2{% endif %}{% if field.name == 'payment_method' %} form-span-2{% endif %}">
+          {% if field.name != 'payment_method' %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% else %}<strong class="field-label">Payment method</strong>{% endif %}
+          {{ field }}
+          {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <p class="payment-note">UPI uses a demo-only simulation on the next screen. No UPI ID, card details, or bank information is requested, and no real payment or money transfer takes place.</p>
+    <button class="button button-primary w-100" type="submit">Place order · ఆర్డర్ చేయండి</button>
+  </form>
+  <aside class="order-summary checkout-summary"><h2>Your order</h2>
+    {% for item in cart_items %}<div class="checkout-line"><span>{{ item.product.name }} <small>{{ item.variant.name }} × {{ item.quantity }}</small></span><strong>₹{{ item.line_total|floatformat:2 }}</strong></div>{% endfor %}
+    <div class="summary-row"><span>Subtotal</span><strong>₹{{ subtotal|floatformat:2 }}</strong></div><div class="summary-row"><span>Delivery</span><strong>{% if delivery_fee %}₹{{ delivery_fee|floatformat:2 }}{% else %}<span class="free-label">FREE</span>{% endif %}</strong></div><div class="summary-total"><span>Total</span><strong>₹{{ total|floatformat:2 }}</strong></div>
+  </aside>
+</section>
+{% endblock %}

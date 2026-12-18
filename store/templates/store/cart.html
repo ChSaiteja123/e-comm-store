@@ -1,0 +1,21 @@
+{% extends "store/base.html" %}
+{% block title %}Your cart | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><span class="eyebrow">Almost home</span><h1>Your village basket</h1><p class="telugu">మీ కార్ట్</p></div></section>
+<section class="container section cart-layout">
+  <div class="cart-items" data-cart-list>
+    {% for item in cart_items %}
+    <article class="cart-item" data-cart-row data-variant-id="{{ item.variant.id }}">
+      <a class="cart-item-image" href="{% url 'store:product_detail' item.product.slug %}">{% if item.product.image_url %}<img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" data-product-image>{% else %}<span>🌾</span>{% endif %}</a>
+      <div class="cart-item-info"><a href="{% url 'store:product_detail' item.product.slug %}"><strong>{{ item.product.name }}</strong></a><span>{{ item.variant.name }} · ₹{{ item.variant.price|floatformat:2 }}</span><button class="remove-link" type="button" data-cart-remove="{{ item.variant.id }}">Remove</button></div>
+      <div class="cart-item-controls"><div class="quantity-stepper"><button type="button" data-cart-quantity-step="-1" aria-label="Decrease quantity">−</button><input type="number" value="{{ item.quantity }}" min="1" max="{{ item.variant.stock }}" data-cart-quantity="{{ item.variant.id }}" aria-label="Quantity"><button type="button" data-cart-quantity-step="1" aria-label="Increase quantity">+</button></div><strong>₹<span data-line-total="{{ item.variant.id }}">{{ item.line_total|floatformat:2 }}</span></strong></div>
+    </article>
+    {% empty %}
+    <div class="empty-state cart-empty"><span>🧺</span><h2>Your basket is waiting</h2><p>Fill it with something fresh, natural and familiar.</p><a class="button button-primary" href="{% url 'store:shop' %}">Explore the store</a></div>
+    {% endfor %}
+  </div>
+  {% if cart_items %}
+  <aside class="order-summary"><h2>Order summary</h2><div class="summary-row"><span>Subtotal</span><strong>₹<span data-cart-subtotal>{{ subtotal|floatformat:2 }}</span></strong></div><div class="summary-row"><span>Delivery</span><strong><span data-cart-delivery>{% if delivery_fee %}₹{{ delivery_fee|floatformat:2 }}{% else %}FREE{% endif %}</span></strong></div><p class="delivery-hint">{% if delivery_fee %}Add ₹{{ free_delivery_threshold|floatformat:0 }} worth of goods for free delivery.{% else %}Your village delivery is on us!{% endif %}</p><div class="summary-total"><span>Total</span><strong>₹<span data-cart-total>{{ total|floatformat:2 }}</span></strong></div><a class="button button-primary w-100" href="{% url 'store:checkout' %}">Proceed to Checkout <span>→</span></a><a class="continue-link" href="{% url 'store:shop' %}">← Continue shopping</a></aside>
+  {% endif %}
+</section>
+{% endblock %}

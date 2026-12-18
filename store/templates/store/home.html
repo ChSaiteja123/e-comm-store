@@ -1,0 +1,39 @@
+{% extends "store/base.html" %}
+{% block title %} PANDU SMART STORE | BEST VILLAGE ESSENTIALS {% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-image" role="img" aria-label="Golden harvest fields in an Indian village"></div>
+  <div class="container hero-content">
+    <span class="eyebrow hero-eyebrow">From our fields & homes to yours</span>
+    <h1 class="telugu">BEST VILLAGE ESSENTIALS</h1>
+    <p>Pure, Natural &amp; Traditional Essentials<br class="d-sm-none"> Direct From Our Village</p>
+    <a class="button button-amber" href="{% url 'store:shop' %}">Shop Now <span class="telugu">ఇప్పుడే కొనుగోలు చేయండి</span><b>→</b></a>
+    <div class="hero-trust"><span>✓ Farm fresh</span><span>✓ Honest prices</span><span>✓ Village made</span></div>
+  </div>
+  <div class="hero-stamp"><span>స్వచ్ఛమైన</span><strong>Pure<br>&amp; Good</strong></div>
+</section>
+
+<section class="section container home-category-section">
+  <div class="section-heading"><div><span class="eyebrow">A little bit of everything</span><h2>Shop our village shelves</h2><p class="telugu">మన ఊరి ప్రత్యేకమైన సరుకులు</p></div><a class="text-link" href="{% url 'store:shop' %}">View all products <span>→</span></a></div>
+  <div class="category-grid">
+    {% for category in categories %}
+      <a class="category-card" href="{% url 'store:shop' %}?category={{ category.slug }}">
+        <div class="category-image">{% if category.image_url %}<img src="{{ category.image_url }}" alt="" loading="lazy" data-product-image>{% else %}<div class="image-placeholder">🌿</div>{% endif %}<span>↗</span></div>
+        <h3>{{ category.name }}</h3><div class="telugu">{{ category.telugu_name }}</div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="featured-section">
+  <div class="container section">
+    <div class="section-heading"><div><span class="eyebrow">Loved by our neighbours</span><h2>Fresh from the village</h2><p>Thoughtful everyday essentials, selected with care.</p></div><a class="text-link" href="{% url 'store:shop' %}">Browse the store <span>→</span></a></div>
+    <div class="product-grid">
+      {% for product in products %}{% include "store/includes/product_card.html" with product=product %}{% empty %}
+        <div class="empty-state"><span>🌱</span><h3>Our shelves are being stocked</h3><p>Run <code>python manage.py seed_data</code> to load the sample village products.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<section class="promise-strip container"><div><span>🌾</span><strong>Picked with care</strong><small>Thoughtful everyday quality</small></div><div><span>🏡</span><strong>Rooted in our village</strong><small>Local warmth in every order</small></div><div><span>🚚</span><strong>At your doorstep</strong><small>Free delivery over ₹499</small></div></section>
+{% endblock %}

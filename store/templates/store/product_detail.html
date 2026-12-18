@@ -1,0 +1,25 @@
+{% extends "store/base.html" %}
+{% block title %}{{ product.name }} | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<div class="container breadcrumbs"><a href="{% url 'store:home' %}">Home</a><span>›</span><a href="{% url 'store:shop' %}?category={{ product.category.slug }}">{{ product.category.name }}</a><span>›</span><span>{{ product.name }}</span></div>
+<section class="container product-detail" data-product-card data-product-availability="{{ product.availability_key }}">
+  <div class="detail-photo">{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" data-product-image>{% else %}<div class="image-placeholder">🌾</div>{% endif %}<span class="fresh-badge">{{ product.badge }}</span></div>
+  <div class="detail-copy">
+    <span class="eyebrow">{{ product.category.name }}</span><h1>{{ product.name }}</h1><p class="telugu detail-telugu">{{ product.telugu_name }}</p>
+    <div class="stock-state availability-{{ product.availability_key }}" data-product-stock>{{ product.availability_status }}</div>
+    <p class="detail-description">{{ product.description }}</p>
+    <div class="detail-price">₹<span data-product-price>{{ product.starting_price|floatformat:0 }}</span></div>
+    {% if product.has_active_variants %}
+    <strong class="field-label">Choose a pack size</strong>
+    <div class="variant-pills detail-variants">{% for variant in product.variants.all %}{% if variant.is_active %}<button class="variant-pill{% if forloop.first and variant.stock > 0 %} is-selected{% endif %} availability-{{ variant.availability_key }}" type="button" data-variant data-id="{{ variant.id }}" data-price="{{ variant.price }}" data-stock="{{ variant.stock }}" data-stock-status="{{ variant.availability_key }}" aria-label="{{ variant.name }}: {{ variant.availability_status }}" {% if variant.stock < 1 %}disabled{% endif %}>{{ variant.name }}{% if variant.stock < 1 %} · Sold out{% endif %}</button>{% endif %}{% endfor %}</div>
+    <p class="variant-stock" data-variant-stock aria-live="polite"></p>
+    <div class="detail-buy-row"><div class="quantity-stepper"><button type="button" data-quantity-step="-1" aria-label="Decrease quantity">−</button><input type="number" value="1" min="1" max="99" data-quantity aria-label="Quantity"><button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button></div><button class="button button-primary" type="button" data-cart-add {% if not product.in_stock %}disabled{% endif %}>Add to Cart · కార్ట్‌కు జోడించు</button></div>
+    <button class="button button-amber buy-now-button" type="button" data-buy-now {% if not product.in_stock %}disabled{% endif %}>Buy Now / ఇప్పుడే కొనండి</button>
+    {% else %}<p class="muted">No pack sizes are currently available.</p>{% endif %}
+    <div class="detail-note">🌿 Carefully selected · 🚚 Free delivery over ₹499</div>
+  </div>
+</section>
+{% if related_products %}
+<section class="container section"><div class="section-heading"><div><span class="eyebrow">More good things</span><h2>Related village favourites</h2></div></div><div class="product-grid">{% for product in related_products %}{% include "store/includes/product_card.html" with product=product %}{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

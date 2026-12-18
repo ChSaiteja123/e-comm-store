@@ -1,0 +1,30 @@
+{% extends "store/base.html" %}
+{% block title %}Shop village essentials | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<section class="page-banner"><div class="container"><span class="eyebrow">The village store</span><h1>Shop all essentials</h1><p class="telugu">మీకు కావలసినవి, మీ ఊరి నుంచి</p></div></section>
+<section class="container section shop-layout">
+  <aside class="shop-sidebar">
+    <h2>Categories</h2><a class="{% if not selected_category %}active{% endif %}" href="{% url 'store:shop' %}">All products</a>
+    {% for category in categories %}<a class="{% if selected_category == category.slug %}active{% endif %}" href="?category={{ category.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_availability %}&availability={{ selected_availability }}{% endif %}">{{ category.name }}<small>{{ category.telugu_name }}</small></a>{% endfor %}
+  </aside>
+  <div class="shop-results">
+    <div class="shop-toolbar"><div><h2>{% if search_query %}Search results for “{{ search_query }}”{% else %}Village favourites{% endif %}</h2><span>{{ page_obj.paginator.count }} lovely finds</span></div>
+      <form method="get" class="sort-form">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}{% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+        <label for="filter-availability">Availability</label><select name="availability" id="filter-availability" onchange="this.form.submit()"><option value="" {% if not selected_availability %}selected{% endif %}>All products</option><option value="in_stock" {% if selected_availability == 'in_stock' %}selected{% endif %}>In stock</option><option value="low_stock" {% if selected_availability == 'low_stock' %}selected{% endif %}>Low stock</option><option value="out_of_stock" {% if selected_availability == 'out_of_stock' %}selected{% endif %}>Out of stock</option></select>
+        <label for="sort-products">Sort</label><select name="sort" id="sort-products" onchange="this.form.submit()"><option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Name</option><option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: low to high</option><option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: high to low</option></select>
+      </form>
+    </div>
+    <div class="product-grid">
+      {% for product in page_obj %}{% include "store/includes/product_card.html" with product=product %}{% empty %}<div class="empty-state"><span>🔎</span><h3>No products found</h3><p>Try a different search or browse all our village essentials.</p><a class="button button-primary" href="{% url 'store:shop' %}">View all products</a></div>{% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav class="pagination-wrap" aria-label="Product pages">
+      {% if page_obj.has_previous %}<a href="?{% if selected_category %}category={{ selected_category }}&amp;{% endif %}{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}{% if selected_availability %}availability={{ selected_availability }}&amp;{% endif %}sort={{ selected_sort }}&amp;page={{ page_obj.previous_page_number }}">← Previous</a>{% endif %}
+      <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a href="?{% if selected_category %}category={{ selected_category }}&amp;{% endif %}{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}{% if selected_availability %}availability={{ selected_availability }}&amp;{% endif %}sort={{ selected_sort }}&amp;page={{ page_obj.next_page_number }}">Next →</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

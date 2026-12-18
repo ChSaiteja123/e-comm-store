@@ -1,0 +1,10 @@
+{% extends "store/base.html" %}
+{% block title %}Create account | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<section class="container auth-wrap"><div class="auth-card"><span class="eyebrow">Join our village family</span><h1>Create your account</h1><p class="telugu">మన ఊరి కుటుంబంలో చేరండి</p>
+  <form method="post">{% csrf_token %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    <button class="button button-primary w-100" type="submit">Create account</button>
+  </form><p class="auth-switch">Already shopping with us? <a href="{% url 'store:login' %}">Login</a></p>
+</div></section>
+{% endblock %}

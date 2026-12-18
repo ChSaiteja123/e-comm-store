@@ -1,0 +1,15 @@
+{% extends "store/base.html" %}
+{% block title %}Order confirmed | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<section class="container section success-wrap">
+  <div class="success-card"><span class="success-icon">✓</span><span class="eyebrow">Thank you for shopping local</span><h1>Your order is confirmed!</h1><p class="telugu">మీ ఆర్డర్ విజయవంతంగా నమోదు చేయబడింది</p><p>We’ll get your village favourites ready with care.</p>
+    <div class="order-reference">ORDER ID<strong>{{ order.reference }}</strong></div>
+    <div class="success-meta"><span><small>Order status</small><strong>{{ order.get_status_display }}</strong></span><span><small>Method</small><strong>{{ order.get_payment_method_display }}</strong></span><span><small>Payment status</small><strong>{{ order.get_payment_status_display }}</strong></span><span><small>Total</small><strong>₹{{ order.total|floatformat:2 }}</strong></span></div>
+    {% include "store/includes/order_progress.html" with order=order order_status_steps=order_status_steps %}
+    {% if order.payment_method == "upi" and order.payment_status != "demo_paid" %}<a class="button button-amber" href="{% url 'store:payment_demo' order.reference %}">Continue demo payment</a>{% endif %}
+    {% if order.payment_method == "upi" %}<p class="payment-note">Demo simulation only: no real payment was taken or transferred.</p>{% endif %}
+    <a class="button button-primary" href="{% url 'store:shop' %}">Continue shopping</a>
+    {% if order.user %}<a class="continue-link d-block" href="{% url 'store:orders' %}">Track this order</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

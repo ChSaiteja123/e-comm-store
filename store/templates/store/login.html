@@ -1,0 +1,12 @@
+{% extends "store/base.html" %}
+{% block title %}Login | Mana Ouri Sarukulu{% endblock %}
+{% block content %}
+<section class="container auth-wrap"><div class="auth-card"><span class="eyebrow">Welcome back</span><h1>Login to your account</h1><p class="telugu">మళ్లీ స్వాగతం</p>
+  {% if error %}<div class="form-errors">{{ error }}</div>{% endif %}
+  <form method="post">{% csrf_token %}{% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+    <div class="form-field"><label for="id_username">Username</label><input id="id_username" name="username" autocomplete="username" required></div>
+    <div class="form-field"><label for="id_password">Password</label><input id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="button button-primary w-100" type="submit">Login</button>
+  </form><p class="auth-switch">New to our store? <a href="{% url 'store:register' %}">Create an account</a></p>
+</div></section>
+{% endblock %}

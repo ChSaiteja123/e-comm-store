@@ -1,0 +1,83 @@
+:root {
+  --store-green: #1b4332;
+  --store-green-light: #2d6048;
+  --store-amber: #e07a16;
+  --store-cream: #faf6ee;
+}
+
+#header {
+  background: var(--store-green);
+  color: #fff;
+}
+
+#branding h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: #fff;
+  font-family: "Noto Sans Telugu", "Inter", sans-serif;
+}
+
+#branding h1 a:link,
+#branding h1 a:visited {
+  color: #fff;
+}
+
+#branding h1 small {
+  color: #d7e4d7;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+div.breadcrumbs {
+  background: var(--store-green-light);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: var(--store-green);
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+  border-radius: 5px;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  background: var(--store-amber);
+}
+
+.button.default:hover,
+input[type="submit"].default:hover,
+.submit-row input.default:hover {
+  background: #c9680c;
+}
+
+#changelist-filter li.selected a {
+  border-left: 3px solid var(--store-amber);
+  color: var(--store-green);
+  font-weight: 700;
+}
+
+.dashboard .module table th {
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  #branding h1 {
+    display: block;
+    font-size: 17px;
+  }
+
+  #branding h1 small {
+    display: block;
+    margin-top: 3px;
+  }
+}

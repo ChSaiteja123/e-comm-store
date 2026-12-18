@@ -1,0 +1,8 @@
+<ol class="order-progress" aria-label="Order fulfillment progress">
+  {% for status_value, status_label in order_status_steps %}
+  <li class="{% if forloop.counter0 < order.status_progress %}is-complete{% elif forloop.counter0 == order.status_progress %}is-current{% endif %}">
+    <span>{{ forloop.counter }}</span>
+    <strong>{{ status_label }}</strong>
+  </li>
+  {% endfor %}
+</ol>

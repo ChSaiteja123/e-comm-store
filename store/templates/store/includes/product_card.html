@@ -1,0 +1,31 @@
+<article class="product-card" data-product-card data-product-availability="{{ product.availability_key }}">
+  <a class="product-photo" href="{% url 'store:product_detail' product.slug %}">
+    {% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" data-product-image>{% else %}<div class="image-placeholder">🌾</div>{% endif %}
+    <span class="fresh-badge">{{ product.badge }}</span>
+  </a>
+  <div class="product-card-body">
+    <a class="product-title" href="{% url 'store:product_detail' product.slug %}">{{ product.name }}</a>
+    {% if product.telugu_name %}<div class="telugu product-telugu">{{ product.telugu_name }}</div>{% endif %}
+    <span class="availability-label availability-{{ product.availability_key }}">{{ product.availability_status }}</span>
+    <div class="product-price">₹<span data-product-price>{{ product.starting_price|floatformat:0 }}</span></div>
+    {% if product.has_active_variants %}
+    <div class="variant-pills" role="group" aria-label="Choose size">
+      {% for variant in product.variants.all %}
+        {% if variant.is_active %}
+          <button class="variant-pill{% if forloop.first and variant.stock > 0 %} is-selected{% endif %} availability-{{ variant.availability_key }}" type="button" data-variant data-id="{{ variant.id }}" data-price="{{ variant.price }}" data-stock="{{ variant.stock }}" data-stock-status="{{ variant.availability_key }}" aria-label="{{ variant.name }}: {{ variant.availability_status }}" {% if variant.stock < 1 %}disabled{% endif %}>{{ variant.name }}{% if variant.stock < 1 %} · Sold out{% endif %}</button>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <p class="variant-stock" data-variant-stock aria-live="polite"></p>
+    <div class="product-buy-row">
+      <div class="quantity-stepper" aria-label="Quantity">
+        <button type="button" data-quantity-step="-1" aria-label="Decrease quantity">−</button>
+        <input type="number" value="1" min="1" max="99" data-quantity aria-label="Quantity">
+        <button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button>
+      </div>
+      <button class="button button-add" type="button" data-cart-add {% if not product.in_stock %}disabled{% endif %}><span>＋</span> Add to Cart</button>
+    </div>
+    {% else %}<p class="muted">No pack sizes are currently available.</p>{% endif %}
+    <div class="telugu add-telugu">కార్ట్‌కు జోడించు</div>
+  </div>
+</article>
