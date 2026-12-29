@@ -1,35 +1,109 @@
-sudo apt update
-sudo apt upgrade -y
+pipeline {
+    agent any
 
- 
-sudo apt install fontconfig openjdk-21-jre -y
-java -version
+    environment {
+        IMAGE_NAME = "mana-ouri-sarukulu"
+        IMAGE_TAG = "${env.BUILD_NUMBER ?: 'latest'}"
+    }
 
-sudo mkdir -p /etc/apt/keyrings
+    stages {
+        stage('Checkout') {
+            steps {
+                git url: 'https://github.com/ChSaiteja123/e-comm-store.git', branch: 'main'
+            }
+        }
 
-sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
-https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
-   
-echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list
- 
-sudo apt update
- 
-sudo apt install jenkins -y
+        stage('Setup') {
+            steps {
+                sh '''
+                    docker run --rm \
+                        -v "$WORKSPACE:/app" \
+                        -w /app \
+                        python:3.12-slim \
+                        sh -c "python -m pip install --upgrade pip && python -m pip install -r requirements.txt"
+                '''
+            }
+        }
 
-sudo apt install docker.io
+        stage('Django Check') {
+            steps {
+                sh '''
+                    docker run --rm \
+                        -v "$WORKSPACE:/app" \
+                        -w /app \
+                        python:3.12-slim \
+                        sh -c "python -m pip install -r requirements.txt && python manage.py check"
+                '''
+            }
+        }
 
+        stage('Tests') {
+            steps {
+                sh '''
+                    docker run --rm \
+                        -v "$WORKSPACE:/app" \
+                        -w /app \
+                        python:3.12-slim \
+                        sh -c "python -m pip install -r requirements.txt && python manage.py test store"
+                '''
+            }
+        }
 
-sudo systemctl enable jenkins
-sudo systemctl start jenkins
-sudo usermod -aG docker jenkins
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -f dockerfile -t ${IMAGE_NAME}:${IMAGE_TAG} .'
+            }
+        }
 
-sudo systemctl status jenkins    
+        stage('Tag Docker Image') {
+            steps {
+                sh 'docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${IMAGE_NAME}:latest'
+            }
+        }
 
+        stage('Run Container') {
+            steps {
+                sh '''
+                    CONTAINER_NAME="${IMAGE_NAME}-${BUILD_NUMBER}"
+                    docker run --detach \
+                        --name "$CONTAINER_NAME" \
+                        --publish 8000:8000 \
+                        "${IMAGE_NAME}:${IMAGE_TAG}"
 
-     
+                    for attempt in $(seq 1 30); do
+                        if docker exec "$CONTAINER_NAME" python -c \
+                            'import urllib.request; urllib.request.urlopen("http://0.0.0.1:8000/", timeout=2)' \
+                            >/dev/null 2>&1; then
+                            echo "Application is responding in container $CONTAINER_NAME"
+                            exit 0
+                        fi
+                        sleep 2
+                    done
 
- 
-sudo ufw allow 8080/tcp
-sudo ufw status
+                    docker logs "$CONTAINER_NAME"
+                    echo "Application did not become ready in container $CONTAINER_NAME"
+                    exit 1
+                '''
+            }
+        }
+    }
 
-sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+    post {
+        success {
+            echo "Docker image ${IMAGE_NAME}:${IMAGE_TAG} built successfully"
+        }
+        failure {
+            echo 'Jenkins pipeline failed'
+        }
+        always {
+            sh '''
+                CONTAINER_NAME="${IMAGE_NAME}-${BUILD_NUMBER}"
+                if docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+                    docker container rm --force "$CONTAINER_NAME"
+                else
+                    echo "No application container to remove"
+                fi
+            '''
+        }
+    }
+}
