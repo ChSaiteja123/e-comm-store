@@ -15,3 +15,15 @@ echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.
 sudo apt update
  
 sudo apt install jenkins -y
+
+
+sudo systemctl enable jenkins
+sudo systemctl start jenkins
+sudo systemctl status jenkins    
+     
+
+ 
+sudo ufw allow 8080/tcp
+sudo ufw status
+
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
