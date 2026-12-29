@@ -16,10 +16,16 @@ sudo apt update
  
 sudo apt install jenkins -y
 
+sudo apt install docker.io
+
 
 sudo systemctl enable jenkins
 sudo systemctl start jenkins
+sudo usermod -aG docker jenkins
+
 sudo systemctl status jenkins    
+
+
      
 
  
